@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Windows XP</title>
+<style>
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    margin: 0;
+    padding: 0;
+  }
+  body, html {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: 'Tahoma', 'Segoe UI', sans-serif;
+    font-size: 11px;
+    background: #3a6ea5;
+  }
+
+  /* Desktop Wallpaper */
+  #desktop {
+    position: relative;
+    width: 100%;
+    height: calc(100% - 30px);
+    background: #3a6ea5 url('https://modios.online/gallery/1.jpg') no-repeat center center;
+    background-size: cover;
+    overflow: hidden;
+  }
+
+  /* Rubber-band Selection Box */
+  #selection-box {
+    position: absolute;
+    border: 1px dotted #fff;
+    background: rgba(11, 97, 255, 0.28);
+    box-shadow: inset 0 0 0 1px rgba(11, 97, 255, 0.65);
+    pointer-events: none;
+    display: none;
+    z-index: 5;
+  }
+
+  /* Desktop Icons (Grid Positioned) */
+  .d-icon {
+    position: absolute;
+    width: 76px;
+    height: 76px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    text-align: center;
+    cursor: default;
+    padding: 4px;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    z-index: 2;
+  }
+  .d-icon.selected {
+    background: rgba(11, 97, 255, 0.35);
+    border: 1px dotted rgba(255, 255, 255, 0.75);
+  }
+  .d-icon.dragging {
+    opacity: 0.75;
+    z-index: 6;
+  }
+  .d-icon-img {
+    width: 34px;
+    height: 34px;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    filter: drop-shadow(1px 2px 2px rgba(0,0,0,0.5));
+    pointer-events: none;
+  }
+  .d-icon-label {
+    color: #fff;
+    text-shadow: 1px 1px 2px #000, -1px -1px 1px rgba(0,0,0,0.6);
+    line-height: 1.2;
+    word-wrap: break-word;
+    padding: 1px 3px;
+    pointer-events: none;
+  }
+  .d-icon.selected .d-icon-label {
+    background: #0b61ff;
+  }
+
+  /* XP Luna Window */
+  .xp-window {
+    position: absolute;
+    background: #ece9d8;
+    border: 3px solid #0055ea;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    box-shadow: 3px 4px 12px rgba(0, 0, 0, 0.45);
+    display: flex;
+    flex-direction: column;
+    min-width: 280px;
+    min-height: 180px;
+    z-index: 10;
+  }
+  .xp-window.inactive {
+    border-color: #7b96de;
+  }
+  .title-bar {
+    height: 28px;
+    background: linear-gradient(180deg, #0997ff 0%, #0053ee 8%, #0050ee 40%, #06f 88%, #06f 93%, #005bff 95%, #003dd7 96%, #003dd7 100%);
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 5px 0 7px;
+    color: #fff;
+    font-weight: bold;
+    font-size: 12px;
+    text-shadow: 1px 1px 1px #0f1089;
+    cursor: move;
+  }
+  .xp-window.inactive .title-bar {
+    background: linear-gradient(180deg, #9db6e8 0%, #7893d8 10%, #7691d6 88%, #657ec6 100%);
+    text-shadow: none;
+    color: #d8e4f8;
+  }
+  .title-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .title-controls {
+    display: flex;
+    gap: 2px;
+  }
+  .win-btn {
+    width: 21px;
+    height: 21px;
+    border: 1px solid #fff;
+    border-radius: 3px;
+    color: #fff;
+    font-weight: bold;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    background: linear-gradient(180deg, #4b91ff 0%, #0e5ce6 50%, #0848c9 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.5);
+  }
+  .win-btn:hover { filter: brightness(1.15); }
+  .win-btn:active { filter: brightness(0.9); }
+  .win-btn.close-btn {
+    background: linear-gradient(180deg, #f38873 0%, #df4627 50%, #b82b12 100%);
+  }
+
+  /* Menu Bar & Dropdowns */
+  .menu-bar {
+    position: relative;
+    display: flex;
+    background: #ece9d8;
+    border-bottom: 1px solid #d4d0c8;
+    padding: 2px 6px;
+    gap: 4px;
+    font-size: 11px;
+  }
+  .menu-item {
+    position: relative;
+    padding: 2px 6px;
+    cursor: pointer;
+  }
+  .menu-item:hover, .menu-item.open {
+    background: #316ac5;
+    color: #fff;
+  }
+  .menu-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    min-width: 145px;
+    background: #fff;
+    border: 1px solid #aca899;
+    box-shadow: 2px 2px 5px rgba(0,0,0,0.25);
+    color: #000;
+    display: none;
+    flex-direction: column;
+    padding: 2px;
+    z-index: 50;
+  }
+  .menu-item.open .menu-dropdown { display: flex; }
+  .menu-option {
+    padding: 4px 12px;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .menu-option:hover {
+    background: #316ac5;
+    color: #fff;
+  }
+
+  /* Window Content */
+  .window-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #fff;
+    margin: 2px;
+    border: 1px solid #7f9db9;
+  }
+
+  /* Notepad Styles */
+  .notepad-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 6px;
+    background: #ece9d8;
+    border-bottom: 1px solid #aca899;
+  }
+  .xp-action-btn {
+    padding: 2px 8px;
+    background: linear-gradient(180deg, #fff 0%, #ece9d8 100%);
+    border: 1px solid #7f9db9;
+    border-radius: 2px;
+    font-family: 'Tahoma', sans-serif;
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .xp-action-btn:hover { background: #f5f4ea; border-color: #0055ea; }
+  .xp-action-btn:active { background: #dcd8c8; }
+  .notepad-area {
+    width: 100%;
+    flex: 1;
+    border: none;
+    outline: none;
+    resize: none;
+    padding: 6px;
+    font-family: 'Lucida Console', 'Courier New', monospace;
+    font-size: 13px;
+    user-select: text;
+  }
+
+  /* Explorer Styles */
+  .explorer-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 6px;
+    background: #ece9d8;
+    border-bottom: 1px solid #aca899;
+  }
+  .address-bar {
+    flex: 1;
+    background: #fff;
+    border: 1px solid #7f9db9;
+    padding: 2px 6px;
+    font-size: 11px;
+    user-select: text;
+  }
+  .explorer-main {
+    display: flex;
+    flex: 1;
+    overflow: auto;
+  }
+  .explorer-sidebar {
+    width: 155px;
+    background: linear-gradient(180deg, #7ba2e7 0%, #6375d6 100%);
+    padding: 10px;
+    color: #fff;
+  }
+  .sidebar-box {
+    background: #d6dff7;
+    color: #215dc6;
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+  .sidebar-header {
+    background: linear-gradient(90deg, #fff 0%, #c6d3f7 100%);
+    padding: 4px 8px;
+    font-weight: bold;
+  }
+  .sidebar-content {
+    padding: 6px 8px;
+    font-size: 11px;
+    line-height: 1.6;
+  }
+  .explorer-grid {
+    flex: 1;
+    padding: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 20px;
+  }
+  .folder-item {
+    width: 90px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    cursor: pointer;
+    padding: 4px;
+  }
+  .folder-item:hover {
+    background: #eef3ff;
+    outline: 1px solid #99b4d1;
+  }
+
+  /* Internet Explorer Frame & Fallback */
+  .ie-viewport-wrap {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background: #fff;
+  }
+  .ie-iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    display: block;
+    background: #fff;
+  }
+  .ie-fallback {
+    padding: 16px;
+    font-family: 'Tahoma', sans-serif;
+    user-select: text;
+    line-height: 1.5;
+  }
+  .ie-banner {
+    background: #003399;
+    color: #fff;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 12px;
+  }
+  .ie-status {
+    padding: 2px 8px;
+    background: #ece9d8;
+    border-top: 1px solid #aca899;
+    font-size: 10px;
+    color: #333;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Minesweeper Styles */
+  .mine-wrap {
+    background: #c0c0c0;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+  }
+  .mine-header {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #c0c0c0;
+    border: 2px inset #fff;
+    padding: 4px 8px;
+    margin-bottom: 8px;
+  }
+  .mine-counter {
+    background: #000;
+    color: #f00;
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+    font-size: 18px;
+    padding: 1px 5px;
+  }
+  .mine-face {
+    width: 26px;
+    height: 26px;
+    background: #c0c0c0;
+    border: 2px outset #fff;
+    cursor: pointer;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .mine-grid {
+    display: grid;
+    grid-template-columns: repeat(9, 22px);
+    border: 3px inset #fff;
+  }
+  .mine-cell {
+    width: 22px;
+    height: 22px;
+    background: #c0c0c0;
+    border: 2px outset #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .mine-cell.revealed {
+    border: 1px solid #808080;
+    background: #bdbdbd;
+  }
+
+  /* Paint Styles */
+  .paint-wrap {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: #c0c0c0;
+  }
+  .paint-tools {
+    display: flex;
+    gap: 6px;
+    padding: 4px 8px;
+    align-items: center;
+    background: #ece9d8;
+    border-bottom: 1px solid #808080;
+  }
+  .color-swatch {
+    width: 18px;
+    height: 18px;
+    border: 1px solid #444;
+    cursor: pointer;
+  }
+  .color-swatch.active {
+    outline: 2px solid #0055ea;
+    outline-offset: 1px;
+  }
+  #paintCanvas {
+    background: #fff;
+    cursor: crosshair;
+    flex: 1;
+  }
+
+  /* Taskbar */
+  #taskbar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 30px;
+    background: linear-gradient(180deg, #3168d5 0%, #4993e6 9%, #245edb 18%, #245edb 92%, #1941a5 100%);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 9999;
+  }
+
+  /* Start Button */
+  #start-btn {
+    height: 100%;
+    padding: 0 16px 0 10px;
+    background: linear-gradient(180deg, #3e9c35 0%, #73d268 10%, #389630 22%, #318a29 88%, #1e6218 100%);
+    border: none;
+    border-top-right-radius: 12px;
+    border-bottom-right-radius: 12px;
+    box-shadow: 2px 0 4px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255,255,255,0.6);
+    color: #fff;
+    font-family: 'Tahoma', sans-serif;
+    font-size: 14px;
+    font-weight: bold;
+    font-style: italic;
+    text-shadow: 1px 1px 2px #144210;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+  .xp-flag {
+    display: grid;
+    grid-template-columns: 7px 7px;
+    grid-template-rows: 7px 7px;
+    gap: 1px;
+    transform: skewX(-8deg);
+  }
+  .xp-flag span:nth-child(1) { background: #f25022; border-top-left-radius: 2px; }
+  .xp-flag span:nth-child(2) { background: #7fba00; border-top-right-radius: 2px; }
+  .xp-flag span:nth-child(3) { background: #00a4ef; border-bottom-left-radius: 2px; }
+  .xp-flag span:nth-child(4) { background: #ffb900; border-bottom-right-radius: 2px; }
+
+  /* Taskbar Window Tabs */
+  #task-list {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    padding: 0 8px;
+    gap: 4px;
+    overflow: hidden;
+  }
+  .task-tab {
+    height: 22px;
+    min-width: 110px;
+    max-width: 165px;
+    padding: 0 8px;
+    background: linear-gradient(180deg, #5294f7 0%, #3678e3 15%, #2c6ad6 90%, #1f53b5 100%);
+    border: 1px solid #164194;
+    border-radius: 3px;
+    color: #fff;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .task-tab.active {
+    background: linear-gradient(180deg, #1948a3 0%, #1c52b8 20%, #225fd1 90%, #2b6be0 100%);
+    box-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.5);
+  }
+
+  /* System Tray */
+  #sys-tray {
+    height: 100%;
+    padding: 0 12px;
+    background: linear-gradient(180deg, #1493e6 0%, #19a4f7 10%, #1182d4 22%, #0e73c4 90%, #0b599e 100%);
+    border-left: 1px solid #09457d;
+    box-shadow: inset 1px 0 2px rgba(255,255,255,0.3);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+  }
+
+  /* Start Menu */
+  #start-menu {
+    position: fixed;
+    bottom: 30px;
+    left: 0;
+    width: 370px;
+    background: #fff;
+    border: 2px solid #0055ea;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    box-shadow: 4px -2px 12px rgba(0, 0, 0, 0.5);
+    display: none;
+    flex-direction: column;
+    z-index: 10000;
+    overflow: hidden;
+  }
+  .sm-header {
+    height: 54px;
+    background: linear-gradient(180deg, #1868ce 0%, #0e59c4 50%, #0949ab 100%);
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    gap: 10px;
+    color: #fff;
+    font-weight: bold;
+    font-size: 14px;
+    text-shadow: 1px 1px 2px #002766;
+  }
+  .sm-avatar {
+    width: 38px;
+    height: 38px;
+    background: #d8e8ff;
+    border: 2px solid #fff;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+  }
+  .sm-body {
+    display: flex;
+    border-top: 2px solid #e58325;
+  }
+  .sm-left { width: 52%; background: #fff; padding: 6px; display: flex; flex-direction: column; gap: 4px; }
+  .sm-right { width: 48%; background: #d3e5fa; border-left: 1px solid #95bdee; padding: 6px; display: flex; flex-direction: column; gap: 4px; color: #00136b; }
+  .sm-item { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 3px; cursor: pointer; font-size: 11px; }
+  .sm-item:hover { background: #2f71cd; color: #fff; }
+  .sm-item strong { display: block; font-size: 11px; }
+  .sm-item small { font-size: 10px; opacity: 0.8; }
+  .sm-footer { height: 38px; background: linear-gradient(180deg, #3c82e3 0%, #1d62c9 100%); display: flex; align-items: center; justify-content: flex-end; padding: 0 12px; gap: 12px; color: #fff; }
+  .sm-power-btn { display: flex; align-items: center; gap: 5px; cursor: pointer; padding: 3px 6px; border-radius: 3px; }
+  .sm-power-btn:hover { background: rgba(255, 255, 255, 0.2); }
+</style>
+</head>
+<body>
+
+<div id="desktop">
+  <div id="selection-box"></div>
+
+  <div class="d-icon" data-col="0" data-row="0" ondblclick="openApp('computer')">
+    <div class="d-icon-img">🖥️</div>
+    <div class="d-icon-label">My Computer</div>
+  </div>
+  <div class="d-icon" data-col="0" data-row="1" ondblclick="openApp('documents')">
+    <div class="d-icon-img">📁</div>
+    <div class="d-icon-label">My Documents</div>
+  </div>
+  <div class="d-icon" data-col="0" data-row="2" ondblclick="openApp('ie')">
+    <div class="d-icon-img">🌐</div>
+    <div class="d-icon-label">Internet Explorer</div>
+  </div>
+  <div class="d-icon" data-col="0" data-row="3" ondblclick="openApp('notepad')">
+    <div class="d-icon-img">📝</div>
+    <div class="d-icon-label">Notepad</div>
+  </div>
+  <div class="d-icon" data-col="0" data-row="4" ondblclick="openApp('paint')">
+    <div class="d-icon-img">🎨</div>
+    <div class="d-icon-label">Paint</div>
+  </div>
+  <div class="d-icon" data-col="0" data-row="5" ondblclick="openApp('minesweeper')">
+    <div class="d-icon-img">💣</div>
+    <div class="d-icon-label">Minesweeper</div>
+  </div>
+  <div class="d-icon" data-col="0" data-row="6" ondblclick="openApp('recycle')">
+    <div class="d-icon-img">🗑️</div>
+    <div class="d-icon-label">Recycle Bin</div>
+  </div>
+</div>
+
+<!-- Start Menu -->
+<div id="start-menu">
+  <div class="sm-header">
+    <div class="sm-avatar">⚽</div>
+    <span>User</span>
+  </div>
+  <div class="sm-body">
+    <div class="sm-left">
+      <div class="sm-item" onclick="openApp('ie'); toggleStartMenu()">
+        <span style="font-size:20px">🌐</span>
+        <div><strong>Internet</strong><small>Internet Explorer</small></div>
+      </div>
+      <div class="sm-item" onclick="openApp('notepad'); toggleStartMenu()">
+        <span style="font-size:20px">📝</span>
+        <div><strong>Notepad</strong></div>
+      </div>
+      <div class="sm-item" onclick="openApp('paint'); toggleStartMenu()">
+        <span style="font-size:20px">🎨</span>
+        <div><strong>Paint</strong></div>
+      </div>
+      <div class="sm-item" onclick="openApp('minesweeper'); toggleStartMenu()">
+        <span style="font-size:20px">💣</span>
+        <div><strong>Minesweeper</strong></div>
+      </div>
+      <div class="sm-item" onclick="openApp('cmd'); toggleStartMenu()">
+        <span style="font-size:20px">⬛</span>
+        <div><strong>Command Prompt</strong></div>
+      </div>
+    </div>
+    <div class="sm-right">
+      <div class="sm-item" onclick="openApp('documents'); toggleStartMenu()">
+        <span>📁</span><strong>My Documents</strong>
+      </div>
+      <div class="sm-item" onclick="openApp('computer'); toggleStartMenu()">
+        <span>🖥️</span><strong>My Computer</strong>
+      </div>
+      <div class="sm-item" onclick="openApp('about'); toggleStartMenu()">
+        <span>ℹ️</span><strong>System Properties</strong>
+      </div>
+    </div>
+  </div>
+  <div class="sm-footer">
+    <div class="sm-power-btn" onclick="alert('Logging off Windows XP...')">
+      <span>🔑</span> Log Off
+    </div>
+    <div class="sm-power-btn" onclick="shutdownScreen()">
+      <span>⏻</span> Turn Off Computer
+    </div>
+  </div>
+</div>
+
+<!-- Taskbar -->
+<div id="taskbar">
+  <button id="start-btn" onclick="toggleStartMenu()">
+    <div class="xp-flag"><span></span><span></span><span></span><span></span></div>
+    start
+  </button>
+  <div id="task-list"></div>
+  <div id="sys-tray">
+    <span>🔊</span>
+    <span>🛡️</span>
+    <span id="clock">12:00 PM</span>
+  </div>
+</div>
+
+<script>
+  let zIndexCounter = 20;
+  let winCounter = 0;
+  const openWindows = {};
+
+  // Built-in offline virtual sites so IE works even on file:// with zero internet
+  const BUILTIN_SITES = {
+    'about:blank': '<!DOCTYPE html><html><body style="font-family:Tahoma;padding:16px;">Blank Page</body></html>',
+    'http://modios.online/': `<!DOCTYPE html><html><head><style>
+      body{font-family:Tahoma,sans-serif;background:#e6eef8;margin:0;padding:20px;color:#111;}
+      .box{background:#fff;border:2px solid #0055ea;padding:16px;max-width:520px;}
+      h1{color:#003399;font-size:18px;margin-bottom:8px;}
+      a{color:#0055ea;margin-right:12px;}
+    </style></head><body><div class="box">
+      <h1>modios.online (Local Offline Mirror)</h1>
+      <p>Loaded directly inside IE without needing an external server.</p>
+      <p><a href="http://modios.online/gallery/">Gallery</a> <a href="http://www.msn.com/">MSN</a> <a href="http://google.com/">Google</a></p>
+    </div></body></html>`,
+    'http://modios.online/gallery/': `<!DOCTYPE html><html><head><style>
+      body{font-family:Tahoma,sans-serif;background:#111;color:#fff;padding:16px;}
+      img{max-width:100%;border:2px solid #0055ea;display:block;margin-top:10px;}
+    </style></head><body>
+      <h2>modios.online/gallery</h2>
+      <p>Wallpaper 1.jpg:</p>
+      <img src="https://modios.online/gallery/1.jpg" onerror="this.alt='Offline - connect to internet to fetch remote 1.jpg'">
+    </body></html>`,
+    'http://www.msn.com/': `<!DOCTYPE html><html><head><style>
+      body{font-family:Tahoma,sans-serif;margin:0;background:#f4f7fb;}
+      .top{background:#003399;color:#fff;padding:12px 16px;font-size:18px;font-weight:bold;}
+      .card{background:#fff;margin:14px;padding:14px;border:1px solid #c5d4e8;}
+    </style></head><body>
+      <div class="top">MSN Offline Portal</div>
+      <div class="card"><b>Top Story:</b> Local <code>.html</code> IE frames work with Blob URLs and local file pickers.</div>
+    </body></html>`,
+    'http://google.com/': `<!DOCTYPE html><html><body style="font-family:Tahoma;text-align:center;padding-top:40px;">
+      <div style="font-size:32px;font-weight:bold;margin-bottom:14px;"><span style="color:#4285f4">G</span><span style="color:#ea4335">o</span><span style="color:#fbbc05">o</span><span style="color:#4285f4">g</span><span style="color:#34a853">l</span><span style="color:#ea4335">e</span></div>
+      <input id="q" style="padding:4px 8px;width:240px;" placeholder="Offline search...">
+      <button onclick="document.getElementById('res').textContent='No remote results in file:// mode for: '+document.getElementById('q').value">Search</button>
+      <div id="res" style="margin-top:14px;color:#555;"></div>
+    </body></html>`
+  };
+
+  function updateClock() {
+    const now = new Date();
+    document.getElementById('clock').textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  function triggerDownload(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  document.addEventListener('mousedown', (e) => {
+    if (!e.target.closest('.menu-item')) {
+      document.querySelectorAll('.menu-item.open').forEach(m => m.classList.remove('open'));
+    }
+  });
+
+  // Desktop Grid & Rubber-Band Selection Logic
+  const desktop = document.getElementById('desktop');
+  const selBox = document.getElementById('selection-box');
+  const icons = Array.from(document.querySelectorAll('.d-icon'));
+  const GRID_X = 88, GRID_Y = 88, PAD_X = 12, PAD_Y = 12;
+
+  function snapIconToGrid(icon, col, row) {
+    const maxCols = Math.max(1, Math.floor((desktop.clientWidth - PAD_X) / GRID_X));
+    const maxRows = Math.max(1, Math.floor((desktop.clientHeight - PAD_Y) / GRID_Y));
+    col = Math.max(0, Math.min(col, maxCols - 1));
+    row = Math.max(0, Math.min(row, maxRows - 1));
+
+    const isOccupied = (c, r) => icons.some(other => other !== icon && Number(other.dataset.col) === c && Number(other.dataset.row) === r);
+    if (isOccupied(col, row)) {
+      let placed = false;
+      for (let radius = 1; radius < Math.max(maxCols, maxRows) && !placed; radius++) {
+        for (let dc = -radius; dc <= radius && !placed; dc++) {
+          for (let dr = -radius; dr <= radius && !placed; dr++) {
+            const nc = col + dc, nr = row + dr;
+            if (nc >= 0 && nc < maxCols && nr >= 0 && nr < maxRows && !isOccupied(nc, nr)) {
+              col = nc; row = nr; placed = true;
+            }
+          }
+        }
+      }
+    }
+
+    icon.dataset.col = col;
+    icon.dataset.row = row;
+    icon.style.left = (PAD_X + col * GRID_X) + 'px';
+    icon.style.top = (PAD_Y + row * GRID_Y) + 'px';
+  }
+
+  icons.forEach(icon => snapIconToGrid(icon, Number(icon.dataset.col), Number(icon.dataset.row)));
+
+  let draggingIcons = null, dragStartMouseX = 0, dragStartMouseY = 0, hasMovedIcon = false;
+  icons.forEach(icon => {
+    icon.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
+      e.stopPropagation();
+      document.getElementById('start-menu').style.display = 'none';
+
+      if (!e.ctrlKey && !icon.classList.contains('selected')) {
+        icons.forEach(el => el.classList.remove('selected'));
+        icon.classList.add('selected');
+      } else if (e.ctrlKey) {
+        icon.classList.toggle('selected');
+      }
+
+      const selectedList = icons.filter(el => el.classList.contains('selected'));
+      dragStartMouseX = e.clientX;
+      dragStartMouseY = e.clientY;
+      hasMovedIcon = false;
+      draggingIcons = selectedList.map(el => ({ el, origLeft: el.offsetLeft, origTop: el.offsetTop }));
+    });
+  });
+
+  let isSelecting = false, selStartX = 0, selStartY = 0;
+  desktop.addEventListener('mousedown', (e) => {
+    if (e.button !== 0 || e.target.closest('.xp-window') || e.target.closest('.d-icon')) return;
+    document.getElementById('start-menu').style.display = 'none';
+    if (!e.ctrlKey) icons.forEach(el => el.classList.remove('selected'));
+
+    const rect = desktop.getBoundingClientRect();
+    selStartX = e.clientX - rect.left;
+    selStartY = e.clientY - rect.top;
+    isSelecting = true;
+
+    selBox.style.left = selStartX + 'px';
+    selBox.style.top = selStartY + 'px';
+    selBox.style.width = '0px';
+    selBox.style.height = '0px';
+    selBox.style.display = 'block';
+  });
+
+  document.addEventListener('mousemove', (e) => {
+    if (draggingIcons) {
+      const dx = e.clientX - dragStartMouseX, dy = e.clientY - dragStartMouseY;
+      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) hasMovedIcon = true;
+      if (hasMovedIcon) {
+        draggingIcons.forEach(item => {
+          item.el.classList.add('dragging');
+          item.el.style.left = (item.origLeft + dx) + 'px';
+          item.el.style.top = (item.origTop + dy) + 'px';
+        });
+      }
+    }
+    if (isSelecting) {
+      const rect = desktop.getBoundingClientRect();
+      const curX = Math.max(0, Math.min(e.clientX - rect.left, rect.width));
+      const curY = Math.max(0, Math.min(e.clientY - rect.top, rect.height));
+      const left = Math.min(selStartX, curX), top = Math.min(selStartY, curY);
+      const width = Math.abs(curX - selStartX), height = Math.abs(curY - selStartY);
+      selBox.style.left = left + 'px'; selBox.style.top = top + 'px';
+      selBox.style.width = width + 'px'; selBox.style.height = height + 'px';
+      const boxRight = left + width, boxBottom = top + height;
+      icons.forEach(icon => {
+        const iLeft = icon.offsetLeft, iTop = icon.offsetTop;
+        const overlaps = !(iLeft + icon.offsetWidth < left || iLeft > boxRight || iTop + icon.offsetHeight < top || iTop > boxBottom);
+        if (overlaps) icon.classList.add('selected');
+        else if (!e.ctrlKey) icon.classList.remove('selected');
+      });
+    }
+  });
+
+  document.addEventListener('mouseup', () => {
+    if (draggingIcons) {
+      draggingIcons.forEach(item => {
+        item.el.classList.remove('dragging');
+        if (hasMovedIcon) {
+          snapIconToGrid(item.el, Math.round((item.el.offsetLeft - PAD_X) / GRID_X), Math.round((item.el.offsetTop - PAD_Y) / GRID_Y));
+        }
+      });
+      draggingIcons = null;
+    }
+    if (isSelecting) { isSelecting = false; selBox.style.display = 'none'; }
+  });
+
+  function toggleStartMenu() {
+    const sm = document.getElementById('start-menu');
+    sm.style.display = sm.style.display === 'flex' ? 'none' : 'flex';
+  }
+
+  function focusWindow(id) {
+    document.querySelectorAll('.xp-window').forEach(w => w.classList.add('inactive'));
+    document.querySelectorAll('.task-tab').forEach(t => t.classList.remove('active'));
+    const win = document.getElementById(id), tab = document.getElementById('tab-' + id);
+    if (win) { win.style.display = 'flex'; win.classList.remove('inactive'); win.style.zIndex = ++zIndexCounter; }
+    if (tab) tab.classList.add('active');
+  }
+
+  function closeWindow(id) {
+    const win = document.getElementById(id), tab = document.getElementById('tab-' + id);
+    if (win) {
+      const blobUrl = win.dataset.blobUrl;
+      if (blobUrl) URL.revokeObjectURL(blobUrl);
+      win.remove();
+    }
+    if (tab) tab.remove();
+    delete openWindows[id];
+  }
+
+  function minimizeWindow(id) {
+    const win = document.getElementById(id), tab = document.getElementById('tab-' + id);
+    if (win) win.style.display = 'none';
+    if (tab) tab.classList.remove('active');
+  }
+
+  function toggleMaximize(id) {
+    const win = document.getElementById(id);
+    if (!win) return;
+    if (win.dataset.maximized === 'true') {
+      win.style.left = win.dataset.prevLeft; win.style.top = win.dataset.prevTop;
+      win.style.width = win.dataset.prevWidth; win.style.height = win.dataset.prevHeight;
+      win.dataset.maximized = 'false';
+    } else {
+      win.dataset.prevLeft = win.style.left; win.dataset.prevTop = win.style.top;
+      win.dataset.prevWidth = win.style.width; win.dataset.prevHeight = win.style.height;
+      win.style.left = '0px'; win.style.top = '0px'; win.style.width = '100%'; win.style.height = '100%';
+      win.dataset.maximized = 'true';
+    }
+  }
+
+  function createWindow({ title, icon, width, height, content, onInit }) {
+    const id = 'win-' + (++winCounter);
+    const offset = (winCounter % 8) * 24 + 40;
+    const win = document.createElement('div');
+    win.className = 'xp-window';
+    win.id = id;
+    win.style.width = width + 'px'; win.style.height = height + 'px';
+    win.style.left = offset + 'px'; win.style.top = offset + 'px';
+    win.innerHTML = `
+      <div class="title-bar">
+        <div class="title-left"><span>${icon}</span><span>${title}</span></div>
+        <div class="title-controls">
+          <button class="win-btn" onclick="minimizeWindow('${id}')">_</button>
+          <button class="win-btn" onclick="toggleMaximize('${id}')">□</button>
+          <button class="win-btn close-btn" onclick="closeWindow('${id}')">✕</button>
+        </div>
+      </div>
+      <div class="window-body">${content}</div>
+    `;
+    win.addEventListener('mousedown', () => focusWindow(id));
+    desktop.appendChild(win);
+
+    const titleBar = win.querySelector('.title-bar');
+    let isDragging = false, startX, startY, origX, origY;
+    titleBar.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.win-btn') || win.dataset.maximized === 'true') return;
+      isDragging = true; startX = e.clientX; startY = e.clientY;
+      origX = win.offsetLeft; origY = win.offsetTop;
+    });
+    document.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      win.style.left = (origX + e.clientX - startX) + 'px';
+      win.style.top = Math.max(0, origY + e.clientY - startY) + 'px';
+    });
+    document.addEventListener('mouseup', () => { isDragging = false; });
+
+    const tab = document.createElement('div');
+    tab.className = 'task-tab active';
+    tab.id = 'tab-' + id;
+    tab.innerHTML = `<span>${icon}</span><span>${title}</span>`;
+    tab.onclick = () => {
+      if (win.style.display === 'none' || win.classList.contains('inactive')) focusWindow(id);
+      else minimizeWindow(id);
+    };
+    document.getElementById('task-list').appendChild(tab);
+    focusWindow(id);
+    if (onInit) onInit(win);
+  }
+
+  function openApp(type) {
+    if (type === 'notepad') {
+      createWindow({
+        title: 'Untitled - Notepad',
+        icon: '📝',
+        width: 460,
+        height: 330,
+        content: `
+          <div class="menu-bar">
+            <div class="menu-item" onclick="this.classList.toggle('open')">File
+              <div class="menu-dropdown">
+                <div class="menu-option" data-action="new">New</div>
+                <div class="menu-option" data-action="open">Open...</div>
+                <div class="menu-option" data-action="save">Save (.txt)</div>
+              </div>
+            </div>
+            <div class="menu-item">Edit</div><div class="menu-item">Format</div><div class="menu-item">View</div><div class="menu-item">Help</div>
+          </div>
+          <div class="notepad-toolbar">
+            <button class="xp-action-btn" data-action="save">💾 Save .txt</button>
+            <button class="xp-action-btn" data-action="open">📂 Open .txt</button>
+            <button class="xp-action-btn" data-action="new">📄 Clear</button>
+            <input type="file" accept=".txt,text/plain" style="display:none" class="np-file-input">
+          </div>
+          <textarea class="notepad-area" placeholder="Type your notes here..."></textarea>
+        `,
+        onInit: (win) => {
+          const textarea = win.querySelector('.notepad-area');
+          const fileInput = win.querySelector('.np-file-input');
+          win.querySelectorAll('[data-action="save"]').forEach(btn => btn.onclick = () => {
+            triggerDownload(new Blob([textarea.value], { type: 'text/plain;charset=utf-8' }), 'note.txt');
+          });
+          win.querySelectorAll('[data-action="new"]').forEach(btn => btn.onclick = () => { textarea.value = ''; });
+          win.querySelectorAll('[data-action="open"]').forEach(btn => btn.onclick = () => fileInput.click());
+          fileInput.onchange = (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => { textarea.value = ev.target.result; };
+            reader.readAsText(file);
+          };
+        }
+      });
+    } else if (type === 'computer' || type === 'documents' || type === 'recycle') {
+      const titles = { computer: 'My Computer', documents: 'My Documents', recycle: 'Recycle Bin' };
+      const icons = { computer: '🖥️', documents: '📁', recycle: '🗑️' };
+      const items = type === 'computer'
+        ? `<div class="folder-item" ondblclick="openApp('documents')"><span style="font-size:30px">💾</span><span>Local Disk (C:)</span></div>
+           <div class="folder-item"><span style="font-size:30px">💿</span><span>CD Drive (D:)</span></div>
+           <div class="folder-item" ondblclick="openApp('documents')"><span style="font-size:30px">📁</span><span>Shared Documents</span></div>`
+        : type === 'documents'
+        ? `<div class="folder-item" ondblclick="openApp('notepad')"><span style="font-size:30px">📄</span><span>readme.txt</span></div>
+           <div class="folder-item" ondblclick="openApp('paint')"><span style="font-size:30px">🖼️</span><span>bliss.bmp</span></div>`
+        : `<div style="color:#666;padding:10px;">Recycle Bin is empty.</div>`;
+
+      createWindow({
+        title: titles[type], icon: icons[type], width: 520, height: 360,
+        content: `
+          <div class="menu-bar"><div class="menu-item">File</div><div class="menu-item">Edit</div><div class="menu-item">View</div><div class="menu-item">Favorites</div><div class="menu-item">Tools</div><div class="menu-item">Help</div></div>
+          <div class="explorer-toolbar"><span>Address</span><div class="address-bar">${titles[type]}</div></div>
+          <div class="explorer-main">
+            <div class="explorer-sidebar">
+              <div class="sidebar-box"><div class="sidebar-header">System Tasks</div><div class="sidebar-content">View system information<br>Add or remove programs<br>Change a setting</div></div>
+              <div class="sidebar-box"><div class="sidebar-header">Details</div><div class="sidebar-content"><strong>${titles[type]}</strong><br>System Folder</div></div>
+            </div>
+            <div class="explorer-grid">${items}</div>
+          </div>
+        `
+      });
+    } else if (type === 'ie') {
+      createWindow({
+        title: 'Windows XP - Microsoft Internet Explorer',
+        icon: '🌐',
+        width: 640,
+        height: 440,
+        content: `
+          <div class="menu-bar">
+            <div class="menu-item" onclick="this.classList.toggle('open')">File
+              <div class="menu-dropdown">
+                <div class="menu-option" data-action="open-html">Open Local .html File...</div>
+                <div class="menu-option" data-action="home">Home (modios.online)</div>
+              </div>
+            </div>
+            <div class="menu-item">Edit</div><div class="menu-item">View</div><div class="menu-item">Favorites</div><div class="menu-item">Tools</div><div class="menu-item">Help</div>
+          </div>
+          <div class="explorer-toolbar">
+            <span>Address</span>
+            <input class="address-bar" value="http://modios.online/">
+            <button class="xp-action-btn" data-action="go">Go</button>
+            <button class="xp-action-btn" data-action="open-html">📄 Load .html</button>
+            <input type="file" accept=".html,.htm,text/html" style="display:none" class="ie-html-input">
+          </div>
+          <div class="ie-viewport-wrap">
+            <iframe class="ie-iframe" sandbox="allow-scripts allow-forms allow-same-origin allow-popups"></iframe>
+            <div class="ie-fallback" style="display:none;"></div>
+          </div>
+          <div class="ie-status">Ready (supports local .html files via Blob URLs)</div>
+        `,
+        onInit: (win) => {
+          const urlInput = win.querySelector('.address-bar');
+          const iframe = win.querySelector('.ie-iframe');
+          const fallback = win.querySelector('.ie-fallback');
+          const status = win.querySelector('.ie-status');
+          const fileInput = win.querySelector('.ie-html-input');
+
+          const loadHtmlString = (htmlStr, label) => {
+            if (win.dataset.blobUrl) URL.revokeObjectURL(win.dataset.blobUrl);
+            const blob = new Blob([htmlStr], { type: 'text/html;charset=utf-8' });
+            const blobUrl = URL.createObjectURL(blob);
+            win.dataset.blobUrl = blobUrl;
+            fallback.style.display = 'none';
+            iframe.style.display = 'block';
+            iframe.src = blobUrl;
+            status.textContent = 'Loaded local HTML: ' + label;
+          };
+
+          const navigate = (rawUrl) => {
+            let val = (rawUrl || '').trim();
+            if (!val) return;
+            if (!/^https?:\/\//i.test(val) && !val.startsWith('file://') && !val.startsWith('about:')) {
+              val = 'http://' + val;
+            }
+            urlInput.value = val;
+
+            // 1. Built-in offline sites load as real Blob HTML documents
+            if (BUILTIN_SITES[val]) {
+              loadHtmlString(BUILTIN_SITES[val], val);
+              return;
+            }
+
+            // 2. If running on file:// and user typed a relative .html path, show local picker hint + fallback
+            if (location.protocol === 'file:' && val.startsWith('file://')) {
+              iframe.style.display = 'none';
+              fallback.style.display = 'block';
+              fallback.innerHTML = `<div class="ie-banner">Local file:// restriction</div>
+                <p>Browsers block reading arbitrary <code>file://</code> paths from an iframe. Click <b>📄 Load .html</b> above to pick your local <code>.html</code> file and render it via a Blob URL.</p>`;
+              status.textContent = 'Use 📄 Load .html for local files';
+              return;
+            }
+
+            // 3. Otherwise try direct iframe load (works on http/https sites that allow framing)
+            fallback.style.display = 'none';
+            iframe.style.display = 'block';
+            iframe.src = val;
+            status.textContent = 'Navigating to ' + val + '...';
+          };
+
+          iframe.onload = () => {
+            try {
+              const href = iframe.contentWindow.location.href;
+              if (!href.startsWith('blob:')) urlInput.value = href;
+              status.textContent = 'Done';
+            } catch (_) {
+              status.textContent = 'Loaded external frame';
+            }
+          };
+
+          win.querySelector('[data-action="go"]').onclick = () => navigate(urlInput.value);
+          urlInput.onkeydown = (e) => { if (e.key === 'Enter') navigate(urlInput.value); };
+          win.querySelectorAll('[data-action="home"]').forEach(el => el.onclick = () => navigate('http://modios.online/'));
+          win.querySelectorAll('[data-action="open-html"]').forEach(el => el.onclick = () => fileInput.click());
+
+          fileInput.onchange = (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+              urlInput.value = 'local://' + file.name;
+              loadHtmlString(ev.target.result, file.name);
+            };
+            reader.readAsText(file);
+          };
+
+          navigate('http://modios.online/');
+        }
+      });
+    } else if (type === 'paint') {
+      createWindow({
+        title: 'untitled - Paint', icon: '🎨', width: 520, height: 380,
+        content: `
+          <div class="menu-bar">
+            <div class="menu-item" onclick="this.classList.toggle('open')">File
+              <div class="menu-dropdown">
+                <div class="menu-option" data-action="new">New</div>
+                <div class="menu-option" data-action="save-png">Save as PNG...</div>
+                <div class="menu-option" data-action="save-jpg">Save as JPG...</div>
+              </div>
+            </div>
+            <div class="menu-item">Edit</div><div class="menu-item">View</div><div class="menu-item">Image</div><div class="menu-item">Colors</div><div class="menu-item">Help</div>
+          </div>
+          <div class="paint-wrap">
+            <div class="paint-tools">
+              <div class="color-swatch active" style="background:#000" data-color="#000000"></div>
+              <div class="color-swatch" style="background:#f00" data-color="#ff0000"></div>
+              <div class="color-swatch" style="background:#0a0" data-color="#00aa00"></div>
+              <div class="color-swatch" style="background:#00f" data-color="#0000ff"></div>
+              <div class="color-swatch" style="background:#ff0" data-color="#ffff00"></div>
+              <div class="color-swatch" style="background:#fff" data-color="#ffffff" title="Eraser"></div>
+              <button class="xp-action-btn" data-action="save-png" style="margin-left:auto;">💾 Save PNG</button>
+              <button class="xp-action-btn" data-action="new">Clear</button>
+            </div>
+            <canvas id="paintCanvas" width="500" height="285"></canvas>
+          </div>
+        `,
+        onInit: (win) => {
+          const canvas = win.querySelector('#paintCanvas'), ctx = canvas.getContext('2d');
+          const fillWhite = () => { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height); };
+          fillWhite();
+          let painting = false, color = '#000000';
+          win.querySelectorAll('.color-swatch').forEach(s => s.onclick = () => {
+            win.querySelectorAll('.color-swatch').forEach(sw => sw.classList.remove('active'));
+            s.classList.add('active'); color = s.dataset.color;
+          });
+          const savePaint = (mime, filename) => canvas.toBlob(blob => { if (blob) triggerDownload(blob, filename); }, mime);
+          win.querySelectorAll('[data-action="new"]').forEach(btn => btn.onclick = fillWhite);
+          win.querySelectorAll('[data-action="save-png"]').forEach(btn => btn.onclick = () => savePaint('image/png', 'painting.png'));
+          win.querySelectorAll('[data-action="save-jpg"]').forEach(btn => btn.onclick = () => savePaint('image/jpeg', 'painting.jpg'));
+          canvas.onmousedown = (e) => { painting = true; ctx.beginPath(); ctx.moveTo(e.offsetX, e.offsetY); };
+          canvas.onmousemove = (e) => {
+            if (!painting) return;
+            ctx.strokeStyle = color; ctx.lineWidth = color === '#ffffff' ? 14 : 3; ctx.lineCap = 'round';
+            ctx.lineTo(e.offsetX, e.offsetY); ctx.stroke();
+          };
+          canvas.onmouseup = () => painting = false;
+          canvas.onmouseleave = () => painting = false;
+        }
+      });
+    } else if (type === 'minesweeper') {
+      createWindow({
+        title: 'Minesweeper', icon: '💣', width: 240, height: 315,
+        content: `
+          <div class="menu-bar"><div class="menu-item">Game</div><div class="menu-item">Help</div></div>
+          <div class="mine-wrap">
+            <div class="mine-header">
+              <div class="mine-counter" id="mine-count">010</div>
+              <button class="mine-face" id="mine-reset">🙂</button>
+              <div class="mine-counter" id="mine-timer">000</div>
+            </div>
+            <div class="mine-grid" id="mine-grid"></div>
+          </div>
+        `,
+        onInit: (win) => initMinesweeper(win)
+      });
+    } else if (type === 'cmd') {
+      createWindow({
+        title: 'Command Prompt', icon: '⬛', width: 480, height: 300,
+        content: `<div style="background:#000;color:#c0c0c0;font-family:'Lucida Console',monospace;padding:8px;height:100%;font-size:12px;user-select:text;">Microsoft Windows XP [Version 5.1.2600]<br>(C) Copyright 1985-2001 Microsoft Corp.<br><br>C:\Documents and Settings\User&gt; _</div>`
+      });
+    } else if (type === 'about') {
+      createWindow({
+        title: 'System Properties', icon: 'ℹ️', width: 360, height: 270,
+        content: `<div style="background:#ece9d8;padding:16px;height:100%;line-height:1.6;"><strong>System:</strong><br>Microsoft Windows XP<br>Professional<br>Version 2002<br>Service Pack 3<br><br><strong>Computer:</strong><br>Intel(R) Pentium(R) 4 CPU 3.00GHz<br>512 MB of RAM</div>`
+      });
+    }
+  }
+
+  function initMinesweeper(win) {
+    const gridEl = win.querySelector('#mine-grid'), resetBtn = win.querySelector('#mine-reset');
+    const size = 9, totalMines = 10;
+    let board = [], gameOver = false;
+    function build() {
+      gridEl.innerHTML = ''; board = []; gameOver = false; resetBtn.textContent = '🙂';
+      for (let r = 0; r < size; r++) {
+        board[r] = [];
+        for (let c = 0; c < size; c++) {
+          const cell = document.createElement('div'); cell.className = 'mine-cell';
+          board[r][c] = { mine: false, revealed: false, flagged: false, count: 0, el: cell };
+          cell.onclick = () => reveal(r, c);
+          cell.oncontextmenu = (e) => { e.preventDefault(); if (gameOver || board[r][c].revealed) return; board[r][c].flagged = !board[r][c].flagged; cell.textContent = board[r][c].flagged ? '🚩' : ''; };
+          gridEl.appendChild(cell);
+        }
+      }
+      let placed = 0;
+      while (placed < totalMines) {
+        const r = Math.floor(Math.random() * size), c = Math.floor(Math.random() * size);
+        if (!board[r][c].mine) { board[r][c].mine = true; placed++; }
+      }
+      for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) {
+        let cnt = 0;
+        for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if (board[r+dr]?.[c+dc]?.mine) cnt++;
+        board[r][c].count = cnt;
+      }
+    }
+    function reveal(r, c) {
+      const cell = board[r]?.[c];
+      if (!cell || cell.revealed || cell.flagged || gameOver) return;
+      cell.revealed = true; cell.el.classList.add('revealed');
+      if (cell.mine) { cell.el.textContent = '💣'; cell.el.style.background = '#f00'; resetBtn.textContent = '😵'; gameOver = true; return; }
+      if (cell.count > 0) {
+        const colors = ['', '#0000ff', '#008000', '#ff0000', '#000080', '#800000'];
+        cell.el.textContent = cell.count; cell.el.style.color = colors[cell.count] || '#000';
+      } else for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) reveal(r + dr, c + dc);
+    }
+    resetBtn.onclick = build; build();
+  }
+
+  function shutdownScreen() {
+    document.body.innerHTML = `<div style="width:100%;height:100%;background:#003399;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Tahoma,sans-serif;"><div style="font-size:24px;margin-bottom:12px;">Windows is shutting down...</div><button onclick="location.reload()" style="padding:6px 14px;cursor:pointer;">Restart</button></div>`;
+  }
+</script>
+</body>
+</html>
