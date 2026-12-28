@@ -62,6 +62,47 @@
       border-color: #0078d7;
     }
 
+    /* IE9-compatible Gallery Styling */
+    .gallery-grid {
+      font-size: 0; /* Removes inline-block whitespace gap */
+      margin-top: 10px;
+    }
+
+    .gallery-item {
+      display: inline-block;
+      vertical-align: top;
+      width: 180px;
+      background-color: #f9f9f9;
+      border: 1px solid #b0b0b0;
+      padding: 8px;
+      margin-right: 12px;
+      margin-bottom: 12px;
+      text-align: center;
+      font-size: 12px;
+      text-decoration: none;
+      color: #111111;
+    }
+
+    .gallery-item:hover {
+      background-color: #e5f1fb;
+      border-color: #0078d7;
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+      border: 1px solid #888888;
+      background-color: #dcdcdc;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .gallery-caption {
+      font-weight: bold;
+      color: #005a9e;
+    }
+
     ul {
       margin: 0;
       padding-left: 20px;
@@ -89,16 +130,16 @@
   </header>
 
   <div class="section-box" style="margin-top: 20px;">
-  <h2>💿 OS Disk Image Archives (.iso)</h2>
-  <p style="font-size: 13px; margin-bottom: 12px;">Browse and download retro and modern operating system installation media and bootable ISO files:</p>
-  
-  <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-    <a href="/macos/index.html" class="ie9-button"> macOS ISOs</a>
-    <a href="/windows/index.html" class="ie9-button">🪟 Windows ISOs</a>
-    <a href="/linux/index.html" class="ie9-button">🐧 Linux ISOs</a>
-    <a href="/other/index.html" class="ie9-button">💾 Other / Legacy ISOs</a>
+    <h2>💿 OS Disk Image Archives (.iso)</h2>
+    <p style="font-size: 13px; margin-bottom: 12px;">Browse and download retro and modern operating system installation media and bootable ISO files:</p>
+    
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+      <a href="/macos/index.html" class="ie9-button"> macOS ISOs</a>
+      <a href="/windows/index.html" class="ie9-button">🪟 Windows ISOs</a>
+      <a href="/linux/index.html" class="ie9-button">🐧 Linux ISOs</a>
+      <a href="/other/index.html" class="ie9-button">💾 Other / Legacy ISOs</a>
+    </div>
   </div>
-</div>
   
   <div class="section-box"><a href="reviews.html" class="ie9-button">Visitor Reviews</a></div>
 
@@ -110,6 +151,13 @@
     <a href="roms/" class="ie9-button">Retro ROMs</a>
     <a href="tools/" class="ie9-button">Old Utilities</a>
     <a href="https://github.com/Charlieallen161616/limb-lab-repository/releases" class="ie9-button">Limb Lab (UPDATE!)</a>
+  </div>
+
+<!-- Section: Gallery -->
+  <div class="section-box">
+    <h2>🖼️ Image Gallery</h2>
+    <p>Browse screenshots, retro hardware setups, and project snapshots:</p>
+    <a href="/gallery/" class="ie9-button">Open Gallery</a>
   </div>
 
   <!-- Section: Fun & Interactive -->
