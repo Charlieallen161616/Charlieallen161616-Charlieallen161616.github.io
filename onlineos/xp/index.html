@@ -1071,7 +1071,7 @@
           const status = win.querySelector('.ie-status');
           const fileInput = win.querySelector('.ie-html-input');
 
-          const loadHtmlString = (htmlStr, label) => {
+         function loadIeHtml(win, html, label) {
             if (win.dataset.blobUrl) URL.revokeObjectURL(win.dataset.blobUrl);
             const blob = new Blob([htmlStr], { type: 'text/html;charset=utf-8' });
             const blobUrl = URL.createObjectURL(blob);
@@ -1092,7 +1092,7 @@
 
             // 1. Built-in offline sites load as real Blob HTML documents
             if (BUILTIN_SITES[val]) {
-              loadHtmlString(BUILTIN_SITES[val], val);
+             loadIeHtml(win, BUILTIN_SITES[val], val);
               return;
             }
 
@@ -1134,7 +1134,7 @@
             const reader = new FileReader();
             reader.onload = (ev) => {
               urlInput.value = 'local://' + file.name;
-              loadHtmlString(ev.target.result, file.name);
+              loadIeHtml(win, ev.target.result, file.name);
             };
             reader.readAsText(file);
           };
