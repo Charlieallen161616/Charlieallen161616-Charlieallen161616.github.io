@@ -310,13 +310,13 @@
     outline: 1px solid #99b4d1;
   }
 
-  /* Internet Explorer Frame & Fallback */
+  /* Internet Explorer Frame */
   .ie-viewport-wrap {
     position: relative;
     flex: 1;
     width: 100%;
     height: 100%;
-    overflow: auto;
+    overflow: hidden;
     background: #fff;
   }
   .ie-iframe {
@@ -325,20 +325,6 @@
     border: none;
     display: block;
     background: #fff;
-  }
-  .ie-fallback {
-    padding: 16px;
-    font-family: 'Tahoma', sans-serif;
-    user-select: text;
-    line-height: 1.5;
-  }
-  .ie-banner {
-    background: #003399;
-    color: #fff;
-    padding: 10px 14px;
-    font-size: 14px;
-    font-weight: bold;
-    margin-bottom: 12px;
   }
   .ie-status {
     padding: 2px 8px;
@@ -693,42 +679,6 @@
   let winCounter = 0;
   const openWindows = {};
 
-  const BUILTIN_SITES = {
-    'about:blank': '<!DOCTYPE html><html><body style="font-family:Tahoma;padding:16px;">Blank Page</body></html>',
-    'http://modios.online/': `<!DOCTYPE html><html><head><style>
-      body{font-family:Tahoma,sans-serif;background:#e6eef8;margin:0;padding:20px;color:#111;}
-      .box{background:#fff;border:2px solid #0055ea;padding:16px;max-width:520px;}
-      h1{color:#003399;font-size:18px;margin-bottom:8px;}
-      a{color:#0055ea;margin-right:12px;}
-    </style></head><body><div class="box">
-      <h1>modios.online (Local Offline Mirror)</h1>
-      <p>Loaded directly inside IE without needing an external server.</p>
-      <p><a href="http://modios.online/gallery/">Gallery</a> <a href="http://www.msn.com/">MSN</a> <a href="http://google.com/">Google</a></p>
-    </div></body></html>`,
-    'http://modios.online/gallery/': `<!DOCTYPE html><html><head><style>
-      body{font-family:Tahoma,sans-serif;background:#111;color:#fff;padding:16px;}
-      img{max-width:100%;border:2px solid #0055ea;display:block;margin-top:10px;}
-    </style></head><body>
-      <h2>modios.online/gallery</h2>
-      <p>Wallpaper 1.jpg:</p>
-      <img src="https://modios.online/gallery/1.jpg" onerror="this.alt='Offline - connect to internet to fetch remote 1.jpg'">
-    </body></html>`,
-    'http://www.msn.com/': `<!DOCTYPE html><html><head><style>
-      body{font-family:Tahoma,sans-serif;margin:0;background:#f4f7fb;}
-      .top{background:#003399;color:#fff;padding:12px 16px;font-size:18px;font-weight:bold;}
-      .card{background:#fff;margin:14px;padding:14px;border:1px solid #c5d4e8;}
-    </style></head><body>
-      <div class="top">MSN Offline Portal</div>
-      <div class="card"><b>Top Story:</b> Local <code>.html</code> IE frames work with Blob URLs and local file pickers.</div>
-    </body></html>`,
-    'http://google.com/': `<!DOCTYPE html><html><body style="font-family:Tahoma;text-align:center;padding-top:40px;">
-      <div style="font-size:32px;font-weight:bold;margin-bottom:14px;"><span style="color:#4285f4">G</span><span style="color:#ea4335">o</span><span style="color:#fbbc05">o</span><span style="color:#4285f4">g</span><span style="color:#34a853">l</span><span style="color:#ea4335">e</span></div>
-      <input id="q" style="padding:4px 8px;width:240px;" placeholder="Offline search...">
-      <button onclick="document.getElementById('res').textContent='No remote results in file:// mode for: '+document.getElementById('q').value">Search</button>
-      <div id="res" style="margin-top:14px;color:#555;"></div>
-    </body></html>`
-  };
-
   function updateClock() {
     const now = new Date();
     document.getElementById('clock').textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -886,11 +836,7 @@
 
   function closeWindow(id) {
     const win = document.getElementById(id), tab = document.getElementById('tab-' + id);
-    if (win) {
-      const blobUrl = win.dataset.blobUrl;
-      if (blobUrl) URL.revokeObjectURL(blobUrl);
-      win.remove();
-    }
+    if (win) win.remove();
     if (tab) tab.remove();
     delete openWindows[id];
   }
@@ -1038,129 +984,59 @@
       createWindow({
         title: 'Windows XP - Microsoft Internet Explorer',
         icon: '🌐',
-        width: 640,
-        height: 440,
+        width: 720,
+        height: 480,
         content: `
           <div class="menu-bar">
             <div class="menu-item" onclick="this.classList.toggle('open')">File
               <div class="menu-dropdown">
-                <div class="menu-option" data-action="open-html">Open Local .html File...</div>
-                <div class="menu-option" data-action="home">Home (modios.online)</div>
+                <div class="menu-option" data-action="home">Home (https://modios.online/)</div>
+                <div class="menu-option" data-action="refresh">Refresh</div>
               </div>
             </div>
             <div class="menu-item">Edit</div><div class="menu-item">View</div><div class="menu-item">Favorites</div><div class="menu-item">Tools</div><div class="menu-item">Help</div>
           </div>
           <div class="explorer-toolbar">
             <span>Address</span>
-            <input class="address-bar" value="http://modios.online/">
+            <input class="address-bar" value="https://modios.online/">
             <button class="xp-action-btn" data-action="go">Go</button>
-            <button class="xp-action-btn" data-action="open-html">📄 Load .html</button>
-            <input type="file" accept=".html,.htm,text/html" style="display:none" class="ie-html-input">
+            <button class="xp-action-btn" data-action="refresh">↻</button>
           </div>
           <div class="ie-viewport-wrap">
-            <iframe class="ie-iframe" sandbox="allow-scripts allow-forms allow-same-origin allow-popups"></iframe>
-            <div class="ie-fallback" style="display:none;"></div>
+            <iframe class="ie-iframe" src="https://modios.online/" referrerpolicy="no-referrer-when-downgrade"></iframe>
           </div>
-          <div class="ie-status">Ready (supports local .html files via Blob URLs)</div>
+          <div class="ie-status">Connecting to https://modios.online/...</div>
         `,
         onInit: (win) => {
           const urlInput = win.querySelector('.address-bar');
           const iframe = win.querySelector('.ie-iframe');
-          const fallback = win.querySelector('.ie-fallback');
           const status = win.querySelector('.ie-status');
-          const fileInput = win.querySelector('.ie-html-input');
-          let navTimer = null;
-
-          const loadHtmlString = (htmlStr, label) => {
-            if (navTimer) { clearTimeout(navTimer); navTimer = null; }
-            if (win.dataset.blobUrl) URL.revokeObjectURL(win.dataset.blobUrl);
-            const blob = new Blob([htmlStr], { type: 'text/html;charset=utf-8' });
-            const blobUrl = URL.createObjectURL(blob);
-            win.dataset.blobUrl = blobUrl;
-            fallback.style.display = 'none';
-            iframe.style.display = 'block';
-            iframe.src = blobUrl;
-            status.textContent = 'Loaded local HTML: ' + label;
-          };
-
-          const findBuiltinSite = (raw) => {
-            if (BUILTIN_SITES[raw]) return BUILTIN_SITES[raw];
-            const noSlash = raw.replace(/\/+$/, '');
-            if (BUILTIN_SITES[noSlash]) return BUILTIN_SITES[noSlash];
-            const withSlash = noSlash + '/';
-            if (BUILTIN_SITES[withSlash]) return BUILTIN_SITES[withSlash];
-            const swapped = withSlash.startsWith('https://')
-              ? withSlash.replace('https://', 'http://')
-              : withSlash.replace('http://', 'https://');
-            return BUILTIN_SITES[swapped] || null;
-          };
+          let currentUrl = 'https://modios.online/';
 
           const navigate = (rawUrl) => {
             let val = (rawUrl || '').trim();
             if (!val) return;
-            if (!/^https?:\/\//i.test(val) && !val.startsWith('file://') && !val.startsWith('about:')) {
-              val = 'http://' + val;
+            if (!/^https?:\/\//i.test(val)) {
+              val = 'https://' + val;
             }
+            currentUrl = val;
             urlInput.value = val;
-            if (navTimer) { clearTimeout(navTimer); navTimer = null; }
-
-            const builtin = findBuiltinSite(val);
-            if (builtin) {
-              loadHtmlString(builtin, val);
-              return;
-            }
-
-            if (location.protocol === 'file:' && val.startsWith('file://')) {
-              iframe.style.display = 'none';
-              fallback.style.display = 'block';
-              fallback.innerHTML = `<div class="ie-banner">Local file:// restriction</div>
-                <p>Click <b>📄 Load .html</b> above to render a local <code>.html</code> file via a Blob URL.</p>`;
-              status.textContent = 'Use 📄 Load .html for local files';
-              return;
-            }
-
-            fallback.style.display = 'none';
-            iframe.style.display = 'block';
+            status.textContent = 'Connecting to ' + val + '...';
             iframe.src = val;
-            status.textContent = 'Navigating to ' + val + '...';
-
-            navTimer = setTimeout(() => {
-              status.textContent = 'Timed out or blocked framing: ' + val;
-              iframe.style.display = 'none';
-              fallback.style.display = 'block';
-              fallback.innerHTML = `<div class="ie-banner">Frame timed out or blocked</div>
-                <p><b>${val}</b> did not finish loading in the iframe. Use <b>📄 Load .html</b> to open a local file offline.</p>`;
-            }, 5000);
           };
 
           iframe.onload = () => {
-            if (navTimer) { clearTimeout(navTimer); navTimer = null; }
-            try {
-              const href = iframe.contentWindow.location.href;
-              if (!href.startsWith('blob:')) urlInput.value = href;
-              status.textContent = 'Done';
-            } catch (_) {
-              status.textContent = 'Loaded external frame';
-            }
+            status.textContent = 'Done: ' + currentUrl;
+          };
+
+          iframe.onerror = () => {
+            status.textContent = 'Failed to load ' + currentUrl;
           };
 
           win.querySelector('[data-action="go"]').onclick = () => navigate(urlInput.value);
           urlInput.onkeydown = (e) => { if (e.key === 'Enter') navigate(urlInput.value); };
-          win.querySelectorAll('[data-action="home"]').forEach(el => el.onclick = () => navigate('http://modios.online/'));
-          win.querySelectorAll('[data-action="open-html"]').forEach(el => el.onclick = () => fileInput.click());
-
-          fileInput.onchange = (e) => {
-            const file = e.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (ev) => {
-              urlInput.value = 'local://' + file.name;
-              loadHtmlString(ev.target.result, file.name);
-            };
-            reader.readAsText(file);
-          };
-
-          navigate('http://modios.online/');
+          win.querySelectorAll('[data-action="home"]').forEach(el => el.onclick = () => navigate('https://modios.online/'));
+          win.querySelectorAll('[data-action="refresh"]').forEach(el => el.onclick = () => navigate(urlInput.value || currentUrl));
         }
       });
     } else if (type === 'paint') {
