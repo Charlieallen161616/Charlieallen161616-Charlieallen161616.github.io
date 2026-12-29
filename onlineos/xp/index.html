@@ -693,7 +693,6 @@
   let winCounter = 0;
   const openWindows = {};
 
-  // Built-in offline virtual sites so IE works even on file:// with zero internet
   const BUILTIN_SITES = {
     'about:blank': '<!DOCTYPE html><html><body style="font-family:Tahoma;padding:16px;">Blank Page</body></html>',
     'http://modios.online/': `<!DOCTYPE html><html><head><style>
@@ -1070,8 +1069,10 @@
           const fallback = win.querySelector('.ie-fallback');
           const status = win.querySelector('.ie-status');
           const fileInput = win.querySelector('.ie-html-input');
+          let navTimer = null;
 
-         function loadIeHtml(win, html, label) {
+          const loadHtmlString = (htmlStr, label) => {
+            if (navTimer) { clearTimeout(navTimer); navTimer = null; }
             if (win.dataset.blobUrl) URL.revokeObjectURL(win.dataset.blobUrl);
             const blob = new Blob([htmlStr], { type: 'text/html;charset=utf-8' });
             const blobUrl = URL.createObjectURL(blob);
@@ -1082,6 +1083,18 @@
             status.textContent = 'Loaded local HTML: ' + label;
           };
 
+          const findBuiltinSite = (raw) => {
+            if (BUILTIN_SITES[raw]) return BUILTIN_SITES[raw];
+            const noSlash = raw.replace(/\/+$/, '');
+            if (BUILTIN_SITES[noSlash]) return BUILTIN_SITES[noSlash];
+            const withSlash = noSlash + '/';
+            if (BUILTIN_SITES[withSlash]) return BUILTIN_SITES[withSlash];
+            const swapped = withSlash.startsWith('https://')
+              ? withSlash.replace('https://', 'http://')
+              : withSlash.replace('http://', 'https://');
+            return BUILTIN_SITES[swapped] || null;
+          };
+
           const navigate = (rawUrl) => {
             let val = (rawUrl || '').trim();
             if (!val) return;
@@ -1089,31 +1102,39 @@
               val = 'http://' + val;
             }
             urlInput.value = val;
+            if (navTimer) { clearTimeout(navTimer); navTimer = null; }
 
-            // 1. Built-in offline sites load as real Blob HTML documents
-            if (BUILTIN_SITES[val]) {
-             loadIeHtml(win, BUILTIN_SITES[val], val);
+            const builtin = findBuiltinSite(val);
+            if (builtin) {
+              loadHtmlString(builtin, val);
               return;
             }
 
-            // 2. If running on file:// and user typed a relative .html path, show local picker hint + fallback
             if (location.protocol === 'file:' && val.startsWith('file://')) {
               iframe.style.display = 'none';
               fallback.style.display = 'block';
               fallback.innerHTML = `<div class="ie-banner">Local file:// restriction</div>
-                <p>Browsers block reading arbitrary <code>file://</code> paths from an iframe. Click <b>📄 Load .html</b> above to pick your local <code>.html</code> file and render it via a Blob URL.</p>`;
+                <p>Click <b>📄 Load .html</b> above to render a local <code>.html</code> file via a Blob URL.</p>`;
               status.textContent = 'Use 📄 Load .html for local files';
               return;
             }
 
-            // 3. Otherwise try direct iframe load (works on http/https sites that allow framing)
             fallback.style.display = 'none';
             iframe.style.display = 'block';
             iframe.src = val;
             status.textContent = 'Navigating to ' + val + '...';
+
+            navTimer = setTimeout(() => {
+              status.textContent = 'Timed out or blocked framing: ' + val;
+              iframe.style.display = 'none';
+              fallback.style.display = 'block';
+              fallback.innerHTML = `<div class="ie-banner">Frame timed out or blocked</div>
+                <p><b>${val}</b> did not finish loading in the iframe. Use <b>📄 Load .html</b> to open a local file offline.</p>`;
+            }, 5000);
           };
 
           iframe.onload = () => {
+            if (navTimer) { clearTimeout(navTimer); navTimer = null; }
             try {
               const href = iframe.contentWindow.location.href;
               if (!href.startsWith('blob:')) urlInput.value = href;
@@ -1134,7 +1155,7 @@
             const reader = new FileReader();
             reader.onload = (ev) => {
               urlInput.value = 'local://' + file.name;
-              loadIeHtml(win, ev.target.result, file.name);
+              loadHtmlString(ev.target.result, file.name);
             };
             reader.readAsText(file);
           };
@@ -1212,7 +1233,7 @@
     } else if (type === 'cmd') {
       createWindow({
         title: 'Command Prompt', icon: '⬛', width: 480, height: 300,
-        content: `<div style="background:#000;color:#c0c0c0;font-family:'Lucida Console',monospace;padding:8px;height:100%;font-size:12px;user-select:text;">Microsoft Windows XP [Version 5.1.2600]<br>(C) Copyright 1985-2001 Microsoft Corp.<br><br>C:\Documents and Settings\User&gt; _</div>`
+        content: `<div style="background:#000;color:#c0c0c0;font-family:'Lucida Console',monospace;padding:8px;height:100%;font-size:12px;user-select:text;">Microsoft Windows XP [Version 5.1.2600]<br>(C) Copyright 1985-2001 Microsoft Corp.<br><br>C:\\Documents and Settings\\User> _</div>`
       });
     } else if (type === 'about') {
       createWindow({
