@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>MP3s - Modios.online</title>
+  <style>
+    /* Apply to the whole page */
+    body {
+      font-family: "Comic Sans MS", "Comic Sans", cursive, sans-serif;
+      background-color: #f0f0f0;
+      color: #111111;
+      margin: 30px;
+    }
+
+    header {
+      border-bottom: 2px dashed #707070;
+      padding-bottom: 15px;
+      margin-bottom: 25px;
+    }
+
+    h1 {
+      margin: 0 0 10px 0;
+      font-size: 28px;
+    }
+
+    .heading-accent {
+      font-family: "Comic Sans MS", "Comic Sans", cursive, sans-serif;
+      font-weight: bold;
+      color: #005a9e;
+    }
+
+    /* Section containers - IE9 safe styling */
+    .section-box {
+      background: #ffffff;
+      border: 1px solid #b0b0b0;
+      padding: 15px 20px;
+      margin-bottom: 20px;
+    }
+
+    .section-box h2 {
+      margin-top: 0;
+      font-size: 18px;
+      color: #005a9e;
+    }
+
+    /* IE9-compatible button styling */
+    .ie9-button {
+      display: inline-block;
+      padding: 6px 12px;
+      background-color: #e1e1e1;
+      color: #000000;
+      text-decoration: none;
+      border: 1px solid #707070;
+      font-size: 14px;
+      cursor: pointer;
+      margin-right: 8px;
+      margin-bottom: 8px;
+    }
+    
+    .ie9-button:hover {
+      background-color: #e5f1fb;
+      border-color: #0078d7;
+    }
+
+    .track-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .track-item {
+      border-bottom: 1px dashed #d0d0d0;
+      padding: 10px 0;
+    }
+
+    .track-item:last-child {
+      border-bottom: none;
+    }
+
+    .track-title {
+      font-size: 14px;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+
+    .track-meta {
+      font-size: 12px;
+      color: #666666;
+      margin-left: 8px;
+    }
+
+    audio {
+      width: 100%;
+      max-width: 480px;
+      vertical-align: middle;
+    }
+
+    footer {
+      font-size: 12px;
+      color: #666666;
+      border-top: 1px solid #d0d0d0;
+      margin-top: 40px;
+      padding-top: 10px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Welcome to <span class="heading-accent">MP3 Archive</span></h1>
+    <p>Browser-playable MP3 tracks and audio files hosted on modios.online.</p>
+    <a href="/" class="ie9-button">← Back Home</a>
+  </header>
+
+  <!-- Section: Available MP3s -->
+  <div class="section-box">
+    <h2>🎵 Available MP3s</h2>
+    <p style="font-size: 13px; margin-bottom: 12px;">Click play to listen in your browser or download a track:</p>
+
+    <ul class="track-list">
+      <li class="track-item">
+        <div class="track-title">
+          Track 01 - Example Song <span class="track-meta">(MP3)</span>
+        </div>
+        <audio controls preload="none">
+          <source src="/mp3/example-song.mp3" type="audio/mpeg">
+          Your browser does not support the audio element.
+        </audio>
+        <a href="/mp3/example-song.mp3" download class="ie9-button">⬇ Download MP3</a>
+      </li>
+
+      <li class="track-item">
+        <div class="track-title">
+          Track 02 - Retro Loop <span class="track-meta">(MP3)</span>
+        </div>
+        <audio controls preload="none">
+          <source src="/mp3/retro-loop.mp3" type="audio/mpeg">
+          Your browser does not support the audio element.
+        </audio>
+        <a href="/mp3/retro-loop.mp3" download class="ie9-button">⬇ Download MP3</a>
+      </li>
+    </ul>
+  </div>
+
+  <footer>
+    © 2026 modios.online • Built with vintage web spirit.
+  </footer>
+
+</body>
+</html>
