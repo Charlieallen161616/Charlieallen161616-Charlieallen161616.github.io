@@ -12,6 +12,26 @@
       margin: 30px;
     }
 
+    /* Snowfall Container - IE9 Compatible */
+    #snow-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none; /* Ensures clicks pass right through to your buttons */
+      z-index: 9999;
+      overflow: hidden;
+    }
+
+    .snowflake {
+      position: absolute;
+      color: #7eb6ff; /* Icy blue so it shows up clearly against light grey & white */
+      text-shadow: 0 0 2px #ffffff;
+      user-select: none;
+      -ms-user-select: none;
+    }
+
     header {
       border-bottom: 2px dashed #707070;
       padding-bottom: 15px;
@@ -124,6 +144,9 @@
 </head>
 <body>
 
+  <!-- Snowfall Overlay -->
+  <div id="snow-container"></div>
+
   <header>
     <h1>Welcome to <span class="heading-accent">modios.online</span></h1>
     <p>Your central hub for archives, tools, and fun mini-projects.</p>
@@ -153,7 +176,7 @@
     <a href="https://github.com/Charlieallen161616/limb-lab-repository/releases" class="ie9-button">Limb Lab (UPDATE!)</a>
   </div>
 
-<!-- Section: Gallery -->
+  <!-- Section: Gallery -->
   <div class="section-box">
     <h2>🖼️ Image Gallery</h2>
     <p>Browse screenshots, retro hardware setups, and project snapshots:</p>
@@ -161,13 +184,13 @@
   </div>
 
   <!-- Section: Online OS -->
-    <div class="section-box">
+  <div class="section-box">
     <h2>🖥 Online OS</h2>
     <p>Browse online operatong systems:</p>
     <a href="/onlineos/" class="ie9-button">Open OS Selector</a>
   </div>
 
-      <div class="section-box">
+  <div class="section-box">
     <h2>🎵Music</h2>
     <p>Music to listen to</p>
     <a href="/music/" class="ie9-button">Open Music Panel</a>
@@ -227,6 +250,65 @@
 
     updateTimeSince();
     setInterval(updateTimeSince, 1000);
+  </script>
+
+  <!-- Vintage IE9-Compatible Snowfall Script -->
+  <script>
+    (function() {
+      var snowContainer = document.getElementById('snow-container');
+      var flakeCount = 45; // Number of snowflakes
+      var flakes = [];
+      var symbols = ['❄', '❅', '❆', '•'];
+
+      for (var i = 0; i < flakeCount; i++) {
+        var el = document.createElement('div');
+        el.className = 'snowflake';
+        el.innerHTML = symbols[Math.floor(Math.random() * symbols.length)];
+        
+        var size = Math.floor(Math.random() * 14) + 10; // 10px to 24px
+        el.style.fontSize = size + 'px';
+        el.style.opacity = (Math.random() * 0.5 + 0.4).toFixed(2);
+        
+        snowContainer.appendChild(el);
+
+        flakes.push({
+          el: el,
+          x: Math.random() * window.innerWidth,
+          y: Math.random() * window.innerHeight,
+          speedY: Math.random() * 1.5 + 0.6,
+          drift: Math.random() * 0.03 + 0.01,
+          angle: Math.random() * Math.PI * 2
+        });
+      }
+
+      function animateSnow() {
+        var width = window.innerWidth || document.documentElement.clientWidth;
+        var height = window.innerHeight || document.documentElement.clientHeight;
+
+        for (var i = 0; i < flakes.length; i++) {
+          var f = flakes[i];
+          f.y += f.speedY;
+          f.angle += f.drift;
+          f.x += Math.sin(f.angle) * 0.8;
+
+          // Reset flake to top when it reaches the bottom
+          if (f.y > height) {
+            f.y = -25;
+            f.x = Math.random() * width;
+          }
+
+          // Wrap horizontally
+          if (f.x > width) f.x = 0;
+          if (f.x < 0) f.x = width;
+
+          f.el.style.left = Math.round(f.x) + 'px';
+          f.el.style.top = Math.round(f.y) + 'px';
+        }
+      }
+
+      // 30 FPS interval ensures smooth performance even on older browsers like IE9
+      setInterval(animateSnow, 33);
+    })();
   </script>
 
 </body>
